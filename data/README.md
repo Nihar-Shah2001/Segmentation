@@ -1,6 +1,6 @@
 # Data
 
-The dataset is not included in this repository. It comes from the Kaggle in-class competition `mlds-assignment-2`. Put the files in this layout, which the `leafseg` command expects by default:
+The dataset is not included in this repository. It comes from the Kaggle in-class competition `mlds-assignment-2`. To run the notebooks, put the files in this layout:
 
 ```
 data/

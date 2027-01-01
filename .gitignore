@@ -1,16 +1,7 @@
-# Data, trained models and outputs
 data/*
 !data/README.md
-models/
+.ipynb_checkpoints/
+__pycache__/
+.venv/
 *.pth
 submission.csv
-
-# Python
-__pycache__/
-*.egg-info/
-.ipynb_checkpoints/
-.pytest_cache/
-.ruff_cache/
-.venv/
-build/
-dist/
