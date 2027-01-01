@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "leafseg"
+version = "0.1.0"
+description = "Plant disease classification and segmentation from leaf images"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "torch",
+    "torchvision",
+    "segmentation-models-pytorch",
+    "scikit-learn",
+    "pandas",
+    "numpy",
+    "Pillow",
+]
+
+[project.optional-dependencies]
+notebooks = ["jupyter", "matplotlib", "opencv-python", "scikit-image"]
+dev = ["pytest"]
+
+[project.scripts]
+leafseg = "leafseg.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -8,7 +8,7 @@ A two-stage pipeline for leaf images: first decide whether the plant is **health
 
 **Stage 1: classification.** ResNet-50 pretrained on ImageNet, with a frozen backbone and a new two-layer head (2048 → 512 → 1). Trained with `BCEWithLogitsLoss` and Adam on an 80/20 stratified split, with early stopping on validation loss.
 
-**Stage 2: segmentation.** UNet++ with a ResNet-18 encoder (`segmentation_models_pytorch`), trained on the diseased images only, with Dice loss and Adam (weight decay 1e-3). Predicted masks are written as run-length encodings for the submission.
+**Stage 2: segmentation.** UNet++ with a ResNet-18 encoder (`segmentation_models_pytorch`), trained on healthy and diseased images (healthy ones have empty masks), with Dice loss and Adam (weight decay 1e-3). Predicted masks are written as run-length encodings for the submission.
 
 **Inference:** each test image goes through the classifier. Images predicted healthy are labelled `Healthy`. Images predicted diseased get a UNet++ mask.
 
@@ -30,17 +30,41 @@ The classifier is strong. The segmentation model's validation Dice fluctuates be
 ## Repository layout
 
 ```
-notebooks/classification_and_segmentation.ipynb   ResNet-50 classifier + UNet++ segmentation + submission
-notebooks/pca_from_scratch.ipynb                  PCA with NumPy
-figures/                                          figures used in this README
-data/README.md                                    where to put the dataset
+src/leafseg/          the pipeline as an installable package
+├── data.py           datasets and the train/validation split
+├── models.py         ResNet-50 classifier, UNet++ segmenter, prediction thresholds
+├── training.py       training loops and metrics
+├── inference.py      two-stage prediction
+├── rle.py            run-length encoding in the competition's format
+└── cli.py            the `leafseg` command
+tests/                tests on synthetic data, no dataset needed
+notebooks/            the original Kaggle notebooks, with their outputs
+figures/              figures used in this README
+data/README.md        where to put the dataset
 ```
 
 ## Running
 
+Put the dataset in `data/` as described in [`data/README.md`](data/README.md), then:
+
 ```sh
-pip install -r requirements.txt
-jupyter notebook notebooks/
+pip install -e .
+leafseg train-classifier    # saves models/classifier.pth
+leafseg train-segmenter     # saves models/segmenter.pth
+leafseg predict             # writes submission.csv
 ```
 
-The notebooks were run on a Kaggle GPU. They read the data from absolute paths (`/train.csv`, `/test/test`, …), so point those at `data/` when running locally.
+Each command uses a GPU if CUDA is available. See `leafseg <command> --help` for the options. Training saves the weights from the last epoch, as the notebook did.
+
+To run the tests:
+
+```sh
+pip install -e ".[dev]"
+pytest
+```
+
+## Notebooks
+
+The notebooks are the record of the original Kaggle runs, and the results above come from them. The package was extracted from `classification_and_segmentation.ipynb`. That notebook does not run top to bottom as saved: one cell has code pasted into the middle of a class, another uses a loss that is never defined, and its data paths are absolute. Use the package to train or predict.
+
+`pca_from_scratch.ipynb` reads images from `../train/train`; change `folder_path` to `../data/train/train` to run it here. Install its dependencies with `pip install -e ".[notebooks]"`.
